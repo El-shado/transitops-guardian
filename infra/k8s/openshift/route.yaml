@@ -1,0 +1,16 @@
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: transitops-guardian
+  labels:
+    app.kubernetes.io/name: transitops-guardian
+    app.kubernetes.io/component: api
+spec:
+  to:
+    kind: Service
+    name: transitops-guardian
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect

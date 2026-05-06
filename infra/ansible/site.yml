@@ -1,0 +1,30 @@
+---
+- name: Deploy TransitOps Guardian Kubernetes manifests
+  hosts: localhost
+  gather_facts: false
+
+  vars:
+    namespace: transitops-guardian
+    repo_root: "{{ playbook_dir }}/../.."
+    overlay_path: "{{ repo_root }}/infra/k8s/overlays/dev"
+
+  tasks:
+    - name: Check kubectl is available
+      ansible.builtin.command: kubectl version --client
+      changed_when: false
+
+    - name: Render kustomize overlay
+      ansible.builtin.command: kubectl kustomize "{{ overlay_path }}"
+      changed_when: false
+
+    - name: Ensure namespace exists
+      ansible.builtin.shell: |
+        set -euo pipefail
+        kubectl create namespace "{{ namespace }}" --dry-run=client -o yaml | kubectl apply -f -
+      args:
+        executable: /bin/bash
+      changed_when: false
+
+    - name: Apply kustomize overlay
+      ansible.builtin.command: kubectl apply -k "{{ overlay_path }}"
+      changed_when: true

@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: transitops-guardian-config
+  labels:
+    app.kubernetes.io/name: transitops-guardian
+    app.kubernetes.io/component: api
+data:
+  APP_NAME: "TransitOps Guardian"
+  APP_VERSION: "0.1.0"
+  ENVIRONMENT: "dev"
+  LOG_LEVEL: "INFO"
+  VASTTRAFIK_BASE_URL: "https://ext-api.vasttrafik.se"
+  VASTTRAFIK_API_PATH: "/pr/v4"
+  VASTTRAFIK_TIMEOUT_SECONDS: "10"
