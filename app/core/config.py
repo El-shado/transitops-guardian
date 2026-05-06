@@ -10,7 +10,9 @@ class Settings(BaseSettings):
     log_level: str = "INFO"
 
     vasttrafik_base_url: str = "https://ext-api.vasttrafik.se"
+    vasttrafik_api_path: str = "/pr/v4"
     vasttrafik_token: str | None = None
+    vasttrafik_timeout_seconds: float = 10.0
 
     model_config = SettingsConfigDict(
         env_file=".env",
