@@ -1,4 +1,4 @@
-from prometheus_client import Counter, Histogram
+from prometheus_client import Counter, Gauge, Histogram
 
 HTTP_REQUESTS_TOTAL = Counter(
     "http_requests_total",
@@ -24,9 +24,30 @@ VASTTRAFIK_API_REQUEST_DURATION_SECONDS = Histogram(
     ["endpoint"],
 )
 
+TRANSIT_RELIABILITY_SCORE = Gauge(
+    "transit_reliability_score",
+    "Latest calculated public transport reliability score.",
+    ["stop_area_gid"],
+)
+
+TRANSIT_DELAYED_DEPARTURES_TOTAL = Counter(
+    "transit_delayed_departures_total",
+    "Total delayed departures observed in reliability checks.",
+    ["stop_area_gid"],
+)
+
+TRANSIT_CANCELLED_DEPARTURES_TOTAL = Counter(
+    "transit_cancelled_departures_total",
+    "Total cancelled departures observed in reliability checks.",
+    ["stop_area_gid"],
+)
+
 
 def normalize_path(path: str) -> str:
     if path.startswith("/api/departures/"):
         return "/api/departures/{stop_area_gid}"
+
+    if path.startswith("/api/reliability/"):
+        return "/api/reliability/{stop_area_gid}"
 
     return path
