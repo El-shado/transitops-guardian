@@ -1,4 +1,5 @@
 import time
+from collections.abc import Awaitable, Callable
 
 import structlog
 from fastapi import FastAPI, Request
@@ -24,7 +25,10 @@ def create_app() -> FastAPI:
     app = FastAPI(
         title=settings.app_name,
         version=settings.app_version,
-        description="OpenShift-ready DevSecOps and observability platform for public transport reliability.",
+        description=(
+            "OpenShift-ready DevSecOps and observability platform for "
+            "public transport reliability."
+        ),
     )
 
     app.include_router(api_router)
@@ -37,7 +41,10 @@ def create_app() -> FastAPI:
         )
 
     @app.middleware("http")
-    async def request_logging_and_metrics_middleware(request: Request, call_next):
+    async def request_logging_and_metrics_middleware(
+        request: Request,
+        call_next: Callable[[Request], Awaitable[Response]],
+    ) -> Response:
         start_time = time.perf_counter()
         normalized_path = normalize_path(request.url.path)
 
@@ -73,7 +80,10 @@ def create_app() -> FastAPI:
         return response
 
     @app.exception_handler(Exception)
-    async def unhandled_exception_handler(request: Request, exc: Exception):
+    async def unhandled_exception_handler(
+        request: Request,
+        exc: Exception,
+    ) -> JSONResponse:
         logger.error(
             "unhandled_exception",
             method=request.method,
