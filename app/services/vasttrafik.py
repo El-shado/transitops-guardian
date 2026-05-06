@@ -1,6 +1,12 @@
+import time
 from typing import Any
 
 import httpx
+
+from app.observability.metrics import (
+    VASTTRAFIK_API_REQUEST_DURATION_SECONDS,
+    VASTTRAFIK_API_REQUESTS_TOTAL,
+)
 
 
 class VasttrafikConfigurationError(Exception):
@@ -43,11 +49,22 @@ class VasttrafikClient:
         clean_path = path.lstrip("/")
         return f"{self.base_url}/{self.api_path}/{clean_path}"
 
+    @staticmethod
+    def _endpoint_label(path: str) -> str:
+        if path.startswith("/stop-areas/") and path.endswith("/departures"):
+            return "/stop-areas/{stop_area_gid}/departures"
+
+        return path
+
     async def _get(
         self,
         path: str,
         params: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
+        endpoint_label = self._endpoint_label(path)
+        start_time = time.perf_counter()
+        outcome = "success"
+
         try:
             async with httpx.AsyncClient(timeout=self.timeout_seconds) as client:
                 response = await client.get(
@@ -57,6 +74,7 @@ class VasttrafikClient:
                 )
 
             if response.status_code == 401:
+                outcome = "unauthorized"
                 raise VasttrafikUnauthorizedError(
                     "Vasttrafik API token is unauthorized or expired."
                 )
@@ -65,18 +83,35 @@ class VasttrafikClient:
             data = response.json()
 
             if not isinstance(data, dict):
+                outcome = "invalid_json"
                 raise VasttrafikAPIError("Vasttrafik API returned a non-object JSON response.")
 
             return data
 
+        except VasttrafikConfigurationError:
+            outcome = "configuration_error"
+            raise
         except httpx.HTTPStatusError as exc:
+            outcome = "http_error"
             raise VasttrafikAPIError(
                 f"Vasttrafik API returned HTTP {exc.response.status_code}."
             ) from exc
         except httpx.RequestError as exc:
+            outcome = "request_error"
             raise VasttrafikAPIError(
                 "Could not reach Vasttrafik API."
             ) from exc
+        finally:
+            duration_seconds = time.perf_counter() - start_time
+
+            VASTTRAFIK_API_REQUESTS_TOTAL.labels(
+                endpoint=endpoint_label,
+                outcome=outcome,
+            ).inc()
+
+            VASTTRAFIK_API_REQUEST_DURATION_SECONDS.labels(
+                endpoint=endpoint_label,
+            ).observe(duration_seconds)
 
     async def search_locations(self, query: str, limit: int = 5) -> dict[str, Any]:
         return await self._get(
