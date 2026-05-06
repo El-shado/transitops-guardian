@@ -5,7 +5,7 @@ resources:
   - ../../base
 images:
   - name: ghcr.io/REPLACE_OWNER/transitops-guardian
-    newName: ghcr.io/YOUR_GITHUB_USERNAME/transitops-guardian
+    newName: ghcr.io/El-shado/transitops-guardian
     newTag: dev
 patches:
   - path: deployment-patch.yaml

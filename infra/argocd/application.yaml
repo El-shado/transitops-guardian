@@ -6,7 +6,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://github.com/YOUR_GITHUB_USERNAME/transitops-guardian.git
+    repoURL: https://github.com/El-shado/transitops-guardian.git
     targetRevision: main
     path: infra/k8s/overlays/dev
   destination:

@@ -266,7 +266,7 @@ infra/argocd/application.yaml
 Before applying it, replace:
 
 ```text
-https://github.com/YOUR_GITHUB_USERNAME/transitops-guardian.git
+https://github.com/El-shado/transitops-guardian.git
 ```
 
 with the real repository URL. The application points to:
