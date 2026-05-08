@@ -3,6 +3,10 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any
 
+DELAYED_DEPARTURE_WEIGHT = 35
+CANCELLED_DEPARTURE_WEIGHT = 50
+AVERAGE_DELAY_PENALTY_MULTIPLIER = 1.5
+MAX_DELAY_PENALTY = 20
 
 def build_reliability_report(
     stop_area_gid: str,
@@ -179,9 +183,17 @@ def _score_reliability(
 
     delayed_rate = delayed_departures / total_departures
     cancelled_rate = cancelled_departures / total_departures
-    delay_penalty = min(average_delay_minutes * 2, 20)
+    delay_penalty = min(
+    average_delay_minutes * AVERAGE_DELAY_PENALTY_MULTIPLIER,
+    MAX_DELAY_PENALTY,
+)
 
-    score = 100 - (delayed_rate * 35) - (cancelled_rate * 50) - delay_penalty
+    score = (
+    100
+    - (delayed_rate * DELAYED_DEPARTURE_WEIGHT)
+    - (cancelled_rate * CANCELLED_DEPARTURE_WEIGHT)
+    - delay_penalty
+)
 
     return round(max(score, 0), 2)
 
