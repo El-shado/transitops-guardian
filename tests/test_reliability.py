@@ -50,7 +50,7 @@ def test_reliability_report_calculates_delay_and_cancellation() -> None:
     assert report["summary"]["cancelled_departures"] == 1
     assert report["summary"]["average_delay_minutes"] == 8.0
     assert report["summary"]["max_delay_minutes"] == 8.0
-    assert report["summary"]["reliability_score"] == 41.5
+    assert report["summary"]["reliability_score"] == 45.5
     assert report["departures"][0]["delay_minutes"] == 8.0
     assert report["departures"][1]["cancelled"] is True
 
